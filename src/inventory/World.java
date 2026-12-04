@@ -7,7 +7,7 @@ public class World {
         Game.printFile(); 
 
         Room currentRoom = buildWorld();
-        System.out.println(currentRoom.getItems()); 
+        
 
         System.out.println(currentRoom); 
 
@@ -146,6 +146,11 @@ public class World {
         Items paper = new Paper() ;
         Items thumbdrive = new ThumbDrive() ;
         Items addressbook = new AddressBook() ;
+        NPC john = new John();
+        NPC west = new West();
+        NPC yana = new Yana();
+        NPC fischbach = new Fischbach();
+        NPC dorthy = new Dorthy();
         
     	
 
@@ -218,6 +223,8 @@ public class World {
         
         lobby.addExit(outside, 3);
 
+        Fischbachs_office.setIslocked(true);
+        Control_room.setIslocked(true);
         classroom1.setIslocked(true);
         classroom2.setIslocked(true);
         classroom3.setIslocked(true);
@@ -235,7 +242,13 @@ public class World {
         Fischbachs_office.addItem(new Desk());
         Daubers_office.addItem(new DeskKey());
         Control_room.addItem(new Checklist());
+        Control_room.addItem(new Safe());
         lobby.addItem(new Binder());
+        johns_office.setNPC(john);
+        wests_office.setNPC(west);
+        yanas_office.setNPC(yana);
+        Fischbachs_office.setNPC(fischbach);
+        classroom1.setNPC(dorthy);
 
         Daubers_office.setItems(book);
         Daubers_office.setItems(paper);

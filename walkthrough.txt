@@ -1,0 +1,69 @@
+========================================
+       FREEDOM HALL - COMMAND GUIDE
+========================================
+
+MOVEMENT
+
+north, south, east, west, up, down
+    Used to move between rooms.
+    Example: Type "south" or "go south".
+
+ITEM INTERACTION
+
+take
+    Used to collect items and add them to your inventory.
+    Example: Type "take notebook".
+
+open
+    Used to open items such as safes, desks and racks.
+    Example: Type "open safe".
+
+close
+    Used to close openable items.
+    Example: Type "close desk".
+
+read
+    Used to read items that may contain information or codes.
+    Example: Type "read addressbook".
+
+use
+    Used to use items in your inventory.
+    Example: Type "use deskkey".
+
+CHARACTER INTERACTION
+
+talk
+    Used to start a conversation with a character.
+    Example: Type "talk john" or "talk to john".
+
+distract
+    Used to distract a character and potentially make them leave the room.
+    Example: Type "distract yana".
+
+offer help to
+    Used to offer assistance to a character.
+    Example: Type "offer help to west".
+
+give
+    Used to give an item from your inventory to a character.
+    Example: Type "give notebook to west".
+
+GAME COMMANDS
+
+save
+    Used to save your current game progress.
+    Example: Type "save".
+
+load
+    Used to restore previously saved game progress.
+    Example: Type "load".
+
+
+exit
+    Used to close the game.
+    Example: Type "exit".
+
+========================================
+Explore, collect items, interact with
+characters and find a way to escape!
+========================================

@@ -1,6 +1,5 @@
 package inventory;
 
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Scanner;
@@ -12,302 +11,503 @@ import java.io.ObjectOutputStream;
 
 public class Game {
 
-	private static Room currentRoom;
-
-	public static ArrayList<Items> item = new ArrayList<>();
-	public static HashMap<String, String> roomDescription = new HashMap<>();
+    private static Room currentRoom;
+    private static boolean metFischbach = false;
 
-	public static void printFile() {
-		try {
-			Scanner fileScan = new Scanner(new File("roomDescriptions.txt"));
+    public static ArrayList<Items> item = new ArrayList<>();
+    public static HashMap<String, String> roomDescription = new HashMap<>();
 
-			while (fileScan.hasNextLine()) {
-				String name = fileScan.nextLine();
-				String description = "";
+    public static void printFile() {
+        try {
+            Scanner fileScan = new Scanner(new File("roomDescriptions.txt"));
 
-				while (fileScan.hasNextLine()) {
-					String line = fileScan.nextLine();
+            while (fileScan.hasNextLine()) {
+                String name = fileScan.nextLine();
+                String description = "";
 
-					if (line.equals("#")) {
-						break;
-					}
+                while (fileScan.hasNextLine()) {
+                    String line = fileScan.nextLine();
 
-					description += line + "\n";
-				}
+                    if (line.equals("#")) {
+                        break;
+                    }
 
-				roomDescription.put(name, description);
-			}
+                    description += line + "\n";
+                }
 
-			fileScan.close();
+                roomDescription.put(name, description);
+            }
 
-		} catch (Exception ex) {
-			ex.printStackTrace();
-		}
-	}
+            fileScan.close();
 
-	public static void openItem(String n) {
-		Items i = currentRoom.getItems(n);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+    }
 
-		if (i == null) {
-			print("This item is not in the room.");
-		} else {
-			i.open();
-		}
-	}
+    public static void openItem(String n) {
 
-	public static void closeItem(String n) {
-		Items i = currentRoom.getItems(n);
+        Items i = currentRoom.getItems(n);
 
-		if (i == null) {
-			print("This item is not in the room.");
-		} else {
-			i.close();
-		}
-	}
+        if (i == null) {
 
-	public static void readItem(String n) {
-		for (Items i : item) {
-			if (i.getName().equals(n)) {
-				i.read();
-				return;
-			}
-		}
-
-		print("You do not have this item.");
-	}
-
-	public static void saveGame() {
-		try {
-			File saveFile = new File("save0.sav"); 
-			saveFile.createNewFile(); 
-			ObjectOutputStream outStream = new ObjectOutputStream(new FileOutputStream(saveFile));
-			outStream.writeObject(currentRoom);
-			outStream.writeObject(Room.getRooms());
-			outStream.writeObject(item);
-
-			outStream.close();
-
-		} catch (Exception ex) {
-			ex.printStackTrace();
-		}
-
-	}
-
-	public static void loadGame() {
-		try {
-			File saveFile = new File("save0.sav"); 
-			ObjectInputStream outStream = new ObjectInputStream(new FileInputStream(saveFile));
-			currentRoom = (Room) outStream.readObject();
-			Room.rooms = (HashMap<String, Room>) outStream.readObject();
-			item = (ArrayList<Items>) outStream.readObject();
-
-			outStream.close();
-
-		} catch (Exception ex) {
-			ex.printStackTrace();
-		}
-	}
-
-	public static void startGame() {
-
-		printFile();
-
-		currentRoom = World.buildWorld();
-
-		print(currentRoom);
-	}
-
-	public static void processCommand(String name) {
-
-		String[] command = name.toLowerCase().split(" ");
-
-		switch (command[0]) {
-
-		case "east":
-			move("east");
-			break;
-
-		case "west":
-			move("west");
-			break;
+            print("This item is not in the room.");
 
-		case "north":
-			move("north");
-			break;
+        } else if (currentRoom.getNPC() != null) {
 
-		case "south":
-			move("south");
-			break;
+            currentRoom.getNPC().kickOut("open", n);
 
-		case "up":
-			move("up");
-			break;
+        } else {
 
-		case "down":
-			move("down");
-			break;
+            i.open();
+        }
+    }
 
-		case "save":
-			saveGame();
-			Game.print("you saved the game");
-			break;
+    public static void closeItem(String n) {
+        Items i = currentRoom.getItems(n);
 
-		case "load":
-			loadGame();
-			Game.print("you loaded a game");
-			break;
+        if (i == null) {
+            print("This item is not in the room.");
+        } else {
+            i.close();
+        }
+    }
+    public static void help() {
 
-		case "open":
-			if (command.length == 1) {
-				print("Open what?");
-			} else {
-				openItem(command[1]);
-			}
-			break;
+        try {
+            Scanner fileScan = new Scanner(new File("walkthrough.txt"));
 
-		case "close":
-			if (command.length == 1) {
-				print("Close what?");
-			} else {
-				closeItem(command[1]);
-			}
-			break;
+            while (fileScan.hasNextLine()) {
+                print(fileScan.nextLine());
+            }
 
-		case "read":
-			if (command.length == 1) {
-				print("Read what?");
-			} else {
-				readItem(command[1]);
-			}
-			break;
-
-		case "exit":
-			print("Goodbye!");
-			System.exit(0);
-			break;
-
-		case "take":
-
-			if (command.length == 1) {
-				print("Take what?");
-			} else {
-				takeItem(command[1]);
-			}
-
-			break;
+            fileScan.close();
 
-		case "use":
-			if (command.length == 1) {
-				print("Use what?");
-			} else {
-				String itemName = command[1];
-				if (itemName.equals("the") && command.length > 2) {
-					itemName = command[2];
-				}
-				useItem(itemName);
-			}
-			break;
+        } catch (Exception ex) {
+            print("Unable to display the walkthrough.");
+            ex.printStackTrace();
+        }
+    }
 
-		default:
-			print("Invalid command.");
-		}
+    public static void readItem(String n) {
+        for (Items i : item) {
+            if (i.getName().equals(n)) {
+                i.read();
+                return;
+            }
+        }
 
-		print(currentRoom);
+        print("You do not have this item.");
+    }
 
-		updateInventoryDisplay();
-	}
+    public static void talkNPC(String n) {
+        NPC npc = currentRoom.getNPC(n);
 
-	public static void takeItem(String n) {
+        if (npc == null) {
+            print("This person is not in the room.");
+        } else {
+            npc.talk();
+        }
+    }
 
-		if (currentRoom.getItems(n) == null) {
+    public static void distract(String n) {
 
-			print("This item is not in the room");
+        NPC npc = currentRoom.getNPC(n);
 
-		} else if (currentRoom.getItems(n).isHeavy()) {
+        if (npc == null) {
+            print("This person is not in the room.");
+        } else {
+            npc.distract();
+        }
+    }
 
-			print("You cannot carry the " + n + " because it is too heavy");
+    public static void offerHelp(String n) {
 
-		} else if (n.equals(currentRoom.getItems(n).toString())) {
+        NPC npc = currentRoom.getNPC(n);
 
-			item.add(currentRoom.getItems(n));
-			currentRoom.removeItems(n);
+        if (npc == null) {
+            print("This person is not in the room.");
+        } else {
+            npc.offerHelp();
+        }
+    }
 
-			print("You take the " + n + " and carry it with you");
+    public static void giveItem(String itemName, String npcName) {
 
-		} else {
+        NPC npc = currentRoom.getNPC(npcName);
 
-			print("There is no " + n + " here");
-		}
-	}
+        if (npc == null) {
 
-	public static void useItem(String n) {
-		for (Items i : item) {
-			if (i.getName().equals(n)) {
-				i.useItem();
-				return;
-			}
-		}
-		print("You do not have this item.");
-	}
+            print("This person is not in the room.");
 
-	public static void Enterroom(String n) {
-		if (currentRoom.getIslocked() == true) {
-			Game.print("this room is locked you cannot enter");
+        } else {
 
-		} else {
+            for (Items i : item) {
 
-		}
+                if (i.getName().equals(itemName)) {
 
-	}
+                    npc.give(i);
+                    return;
+                }
+            }
 
-	public static void move(String s) {
+            print("You do not have this item.");
+        }
+    }
 
-		int z = 0;
+    public static void saveGame() {
+        try {
+            File saveFile = new File("save0.sav");
+            saveFile.createNewFile();
+            ObjectOutputStream outStream =
+                    new ObjectOutputStream(new FileOutputStream(saveFile));
 
-		if (s.equals("east")) {
-			z = 0;
-		} else if (s.equals("west")) {
-			z = 1;
-		} else if (s.equals("north")) {
-			z = 2;
-		} else if (s.equals("south")) {
-			z = 3;
-		} else if (s.equals("up")) {
-			z = 4;
-		} else if (s.equals("down")) {
-			z = 5;
-		} else {
-			print("That is not a valid direction.");
-			return;
-		}
+            outStream.writeObject(currentRoom);
+            outStream.writeObject(Room.getRooms());
+            outStream.writeObject(item);
+            outStream.writeObject(roomDescription);
+            outStream.writeBoolean(metFischbach);
 
-		if (currentRoom.getExit(z) == null) {
-			print("You can't go that way.");
-		} else if (currentRoom.getExit(z).getIslocked() == true) {
-			Game.print("this room is locked you cannot enter");
+            outStream.close();
 
-		} else {
-			currentRoom = currentRoom.getExit(z);
-		}
-	}
+            Game.print("you saved the game");
 
-	public static void updateInventoryDisplay() {
+        } catch (Exception ex) {
+            Game.print("Unable to save the game.");
+            ex.printStackTrace();
+        }
+    }
 
-		String[] inventory = new String[item.size()];
+    public static void loadGame() {
+        try {
+            File saveFile = new File("save0.sav");
+            ObjectInputStream outStream =
+                    new ObjectInputStream(new FileInputStream(saveFile));
 
-		for (int i = 0; i < item.size(); i++) {
-			inventory[i] = item.get(i).toString();
-		}
+            Room savedRoom = (Room) outStream.readObject();
 
-		GameGUI.updateInventoryList(inventory);
-	}
+            HashMap<String, Room> savedRooms =
+                    (HashMap<String, Room>) outStream.readObject();
 
-	public static void print(Object obj) {
-		GameGUI.printToScreen(obj.toString());
-	}
+            ArrayList<Items> savedItems =
+                    (ArrayList<Items>) outStream.readObject();
 
-	public static Room getCurrentRoom() {
+            HashMap<String, String> savedDescriptions =
+                    (HashMap<String, String>) outStream.readObject();
 
-		return currentRoom;
-	}
+            boolean savedMetFischbach = outStream.readBoolean();
+
+            outStream.close();
+
+            currentRoom = savedRoom;
+            Room.rooms = savedRooms;
+            item = savedItems;
+            roomDescription = savedDescriptions;
+            metFischbach = savedMetFischbach;
+
+            Game.print("you loaded a game");
+
+            print(currentRoom);
+
+        } catch (Exception ex) {
+            Game.print("Unable to load the game.");
+            ex.printStackTrace();
+        }
+    }
+
+    public static void startGame() {
+
+        printFile();
+
+        currentRoom = World.buildWorld();
+
+        metFischbach = false;
+        
+        print("Type \"help\" for a walkthrough." + "\n");
+
+        print(currentRoom);
+        
+        
+    }
+
+    public static void processCommand(String name) {
+
+        String[] command = name.toLowerCase().split(" ");
+
+        switch (command[0]) {
+
+        case "east":
+            move("east");
+            break;
+            
+        case "help":
+            help();
+            break;
+
+        case "west":
+            move("west");
+            break;
+
+        case "north":
+            move("north");
+            break;
+
+        case "south":
+            move("south");
+            break;
+
+        case "up":
+            move("up");
+            break;
+
+        case "down":
+            move("down");
+            break;
+
+        case "save":
+            saveGame();
+            break;
+
+        case "load":
+            loadGame();
+            break;
+
+        case "open":
+            if (command.length == 1) {
+                print("Open what?");
+            } else {
+                openItem(command[1]);
+            }
+            break;
+
+        case "close":
+            if (command.length == 1) {
+                print("Close what?");
+            } else {
+                closeItem(command[1]);
+            }
+            break;
+
+        case "read":
+            if (command.length == 1) {
+                print("Read what?");
+            } else {
+                readItem(command[1]);
+            }
+            break;
+
+        case "distract":
+
+            if (command.length == 1) {
+                print("Distract whom?");
+            } else {
+                distract(command[1]);
+            }
+
+            break;
+
+        case "exit":
+            print("Goodbye!");
+            System.exit(0);
+            break;
+
+        case "take":
+
+            if (command.length == 1) {
+                print("Take what?");
+            } else {
+                takeItem(command[1]);
+            }
+
+            break;
+        
+        case "go":
+
+            if (command.length == 2) {
+                move(command[1]);
+            } else {
+                print("Go where?");
+            }
+
+            break;
+
+        case "talk":
+
+            if (command.length == 1) {
+                print("Talk to who?");
+            } else if (command[1].equals("to") && command.length > 2) {
+                talkNPC(command[2]);
+            } else {
+                talkNPC(command[1]);
+            }
+
+            break;
+
+        case "offer":
+
+            if (command.length == 4 &&
+                command[1].equals("help") &&
+                command[2].equals("to")) {
+
+                offerHelp(command[3]);
+
+            } else {
+                print("Offer help to whom?");
+            }
+
+            break;
+
+        case "give":
+
+            if (command.length == 4 &&
+                command[2].equals("to")) {
+
+                giveItem(command[1], command[3]);
+
+            } else {
+
+                print("Give what to whom?");
+            }
+
+            break;
+
+        case "use":
+
+            if (command.length == 1) {
+                print("Use what?");
+            } else {
+                String itemName = command[1];
+
+                if (itemName.equals("the") && command.length > 2) {
+                    itemName = command[2];
+                }
+
+                useItem(itemName);
+            }
+
+            break;
+
+        default:
+            print("Invalid command.");
+        }
+
+        updateInventoryDisplay();
+    }
+
+    public static void takeItem(String n) {
+
+        if (currentRoom.getItems(n) == null) {
+
+            print("This item is not in the room");
+
+        } else if (currentRoom.getNPC() != null) {
+
+            currentRoom.getNPC().kickOut("take", n);
+
+        } else if (currentRoom.getItems(n).isHeavy()) {
+
+            print("You cannot carry the " + n + " because it is too heavy");
+
+        } else if (n.equals(currentRoom.getItems(n).toString())) {
+
+            item.add(currentRoom.getItems(n));
+
+            currentRoom.removeItems(n);
+
+            print("You take the " + n + " and carry it with you");
+
+        } else {
+
+            print("There is no " + n + " here");
+        }
+    }
+
+    public static void useItem(String n) {
+        for (Items i : item) {
+            if (i.getName().equals(n)) {
+                i.useItem();
+                return;
+            }
+        }
+
+        print("You do not have this item.");
+    }
+
+    public static void Enterroom(String n) {
+
+        if (currentRoom.getIslocked() == true) {
+
+            Game.print("this room is locked you cannot enter");
+
+        } else {
+
+        }
+    }
+
+    public static void move(String s) {
+
+        int z = 0;
+
+        if (s.equals("east")) {
+            z = 0;
+        } else if (s.equals("west")) {
+            z = 1;
+        } else if (s.equals("north")) {
+            z = 2;
+        } else if (s.equals("south")) {
+            z = 3;
+        } else if (s.equals("up")) {
+            z = 4;
+        } else if (s.equals("down")) {
+            z = 5;
+        } else {
+            print("That is not a valid direction.");
+            return;
+        }
+
+        if (currentRoom.getExit(z) == null) {
+
+            print("You can't go that way.");
+
+        } else if (currentRoom.getExit(z).getIslocked() == true) {
+
+            Game.print("this room is locked you cannot enter");
+
+        } else {
+
+            currentRoom = currentRoom.getExit(z);
+
+            if (currentRoom.getName().equals("Fischbachs_office")
+                    && !metFischbach
+                    && currentRoom.getNPC("fischbach") != null) {
+
+                metFischbach = true;
+
+                currentRoom.getNPC("fischbach").talk();
+            }
+
+            print(currentRoom);
+        }
+    }
+
+    public static void updateInventoryDisplay() {
+
+        String[] inventory = new String[item.size()];
+
+        for (int i = 0; i < inventory.length; i++) {
+
+            inventory[i] = item.get(i).toString();
+        }
+
+        GameGUI.updateInventoryList(inventory);
+    }
+
+    public static void print(Object obj) {
+        GameGUI.printToScreen(obj.toString());
+    }
+
+    public static Room getCurrentRoom() {
+
+        return currentRoom;
+    }
 }
